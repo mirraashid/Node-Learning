@@ -1,0 +1,12 @@
+{
+  "name": "rest-api",
+  "version": "1.0.0",
+  "description": "Learning Rest API and MVC using node, GraphQL, Deno",
+  "license": "ISC",
+  "author": "Mir Rashid",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
