@@ -13,7 +13,7 @@ app.use(express.json());
 // Parse URL-encoded form payloads
 app.use(express.urlencoded({ extended: true }));
 
-
+// To serve static files like CSS, images, etc.
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/admin', adminRoutes);
