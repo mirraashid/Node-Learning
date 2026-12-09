@@ -1,0 +1,16 @@
+<%- include('includes/header.ejs') %>
+<body>
+    <%- include('includes/nav.ejs') %>
+    <main>
+        <h1>My Products</h1>
+        <% if (products.length > 0) { %>
+            <ul>
+                <% products.forEach(product => { %>
+                    <li><%= product.title %></li>
+                <% }) %>
+            </ul>
+        <% } else { %>
+            <p>No products found!</p>
+        <% } %>
+    </main>
+<%- include('includes/footer.ejs') %>
