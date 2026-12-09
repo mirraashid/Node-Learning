@@ -10,3 +10,5 @@ REST APIs & MVC learning with Node.js, Deno.js, GraphQL APIs, MongoDB and SQL
 | 2. | Express Basics | `Express` |
 | 3. | Middlewares | `Express` |
 | 4. | Templating Engine - Pug, EJS, Handlebars | `Templating-Engine` |
+| 5. | Controllers - Handling business logic using controllers | `Express` |
+| 6. | Routing - Dedicated routing logic get/post methods | `Express` |
