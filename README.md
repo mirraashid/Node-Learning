@@ -12,3 +12,4 @@ REST APIs & MVC learning with Node.js, Deno.js, GraphQL APIs, MongoDB and SQL
 | 4. | Templating Engine - Pug, EJS, Handlebars | `Templating-Engine` |
 | 5. | Controllers - Handling business logic using controllers | `Express` |
 | 6. | Routing - Dedicated routing logic get/post methods | `Express` |
+| 7. | Dynamic Routing - Dynamic routes and handling query params | `Express` |
