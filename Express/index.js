@@ -8,8 +8,21 @@ const shopRoutes = require('./routes/shop');
 
 const errorController = require('./controllers/error');
 
+const db = require('./utils/db');
+
 app.set('view engine', 'ejs');
 app.set('views', 'views');
+
+async function testConnection() {
+  try {
+    const res = await db.query('SELECT NOW()');
+    console.log('PostgreSQL connected successfully at:', res.rows[0].now);
+  } catch (err) {
+    console.error('Database connection failed:', err.message);
+  }
+}
+
+testConnection();
 
 
 // Parse JSON payloads

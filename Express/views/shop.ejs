@@ -3,11 +3,14 @@
     <main>
         <h1>My Products</h1>
         <% if (products.length > 0) { %>
-            <ul>
+            <div>
                 <% products.forEach(product => { %>
-                    <li><%= product.title %></li>
+                    <h2><%= product.title %></h2>
+                    <p><%= product.description %></p>
+                    <p>$<%= product.price %></p>
+                    <button><a href="/products/<%= product.id %>">View Details</a></button>
                 <% }) %>
-            </ul>
+            </div>
         <% } else { %>
             <p>No products found!</p>
         <% } %>
