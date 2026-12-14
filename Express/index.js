@@ -15,8 +15,8 @@ app.set('views', 'views');
 
 async function testConnection() {
   try {
-    const res = await db.query('SELECT NOW()');
-    console.log('PostgreSQL connected successfully at:', res.rows[0].now);
+    const res = await db.$queryRaw`SELECT NOW()`;
+    console.log('PostgreSQL connected successfully at:', res[0].now);
   } catch (err) {
     console.error('Database connection failed:', err.message);
   }
