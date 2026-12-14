@@ -13,3 +13,6 @@ REST APIs & MVC learning with Node.js, Deno.js, GraphQL APIs, MongoDB and SQL
 | 5. | Controllers - Handling business logic using controllers | `Express` |
 | 6. | Routing - Dedicated routing logic get/post methods | `Express` |
 | 7. | Dynamic Routing - Dynamic routes and handling query params | `Express` |
+| 8. | DB Integration - Postgress DB | `Express` |
+| 9. | ORM CLI Integration - Prisma (defining schema (generator, datasource and models) and migrations) | `Express` |
+| 10. | ORM Client Integration - PrismaClient along with PrismaPg adapter | `Express` |
