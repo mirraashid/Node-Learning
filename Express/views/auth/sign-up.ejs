@@ -1,0 +1,31 @@
+<%- include('../includes/header.ejs') %>
+    <main>
+        <h1>Sign Up</h1>
+
+        <form class="auth-form" action="/sign-up" method="POST">
+            <div class="form-control">
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="form-control">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <button type="submit">Sign Up</button>
+        </form>
+    </main>
+<%- include('../includes/footer.ejs') %>

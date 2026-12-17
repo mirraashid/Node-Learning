@@ -30,7 +30,6 @@ exports.postAddProduct = async (req, res, next) => {
 exports.getProducts = async (req, res, next) => {
     try {
         const products = await db.products.findMany();
-        console.log('Products fetched successfully', products);
         res.render('shop', { pageTitle: 'Shop', products });
     } catch (err) {
         console.error('Error fetching products:', err);

@@ -5,6 +5,7 @@ const app = express();
 
 const adminData = require('./routes/admin');
 const shopRoutes = require('./routes/shop');
+const authRoutes = require('./routes/auth');
 
 const errorController = require('./controllers/error');
 
@@ -34,6 +35,7 @@ app.use(express.urlencoded({ extended: true }));
 // To serve static files like CSS, images, etc.
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use(authRoutes);
 app.use('/admin', adminData.routes);
 
 app.use(shopRoutes);
