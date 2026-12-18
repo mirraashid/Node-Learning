@@ -5,6 +5,7 @@ const bcrypt = require('bcrypt');
 const db = require('../utils/db');
 
 const { hashToken, getCookie } = require('../utils/auth');
+const sendEmail = require('../utils/mail');
 
 const saltRounds = 10;
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 1 day
@@ -103,12 +104,12 @@ exports.logout = async (req, res) => {
         const rawSessionId = getCookie(req, 'sessionId');
         if (rawSessionId) {
             const hashedSessionId = hashToken(rawSessionId);
-            await db.session.deleteMany({ where: { sessionId: hashedSessionId } });
+            await db.session.deleteMany({ where: { id: hashedSessionId } });
 
             res.clearCookie('sessionId');
             console.log('User logged out successfully.');
         }
-        res.redirect('/login');
+        res.redirect('/');
     } catch (err) {
         console.error('Error during logout:', err);
         res.status(500).send('Internal Server Error');
@@ -116,6 +117,12 @@ exports.logout = async (req, res) => {
 };
 
 exports.loadUser = async (req, res, next) => {
+
+    //Default values available in EVERY EJS template
+    req.user = null;
+    res.locals.user = null;
+    res.locals.isAuthenticated = false;
+
     try {
         const rawSessionId = getCookie(req, 'sessionId');
         if (!rawSessionId) return next();
@@ -138,6 +145,7 @@ exports.loadUser = async (req, res, next) => {
         // Attach user to request & templates
         req.user = session.user;
         res.locals.user = session.user;
+        res.locals.isAuthenticated = true;
 
         return next();
     } catch (err) {
@@ -152,3 +160,51 @@ exports.requireAuth = (req, res, next) => {
     }
     return next();
 };
+
+exports.redirectIfAuth = (req, res, next) => {
+    if (req.user) {
+        return res.redirect('/');
+    }
+    return next();
+};
+
+exports.getForgotPassword = (req, res, next) => {
+    res.render('auth/forgot-password', { pageTitle: 'Forgot Password' });
+};
+
+exports.postForgotPassword = async (req, res, next) => {    
+    try {
+        const { email } = req.body;
+        console.log(`Password reset requested for email: ${email}`);
+
+        // Check if the user exists in the database
+        const user = email ? await db.user.findUnique({ where: { email } }) : null;
+
+        if(user) {
+            await db.passwordResetToken.deleteMany({ where: { userId: user.id } });
+
+            const rawToken = crypto.randomBytes(32).toString('hex');
+            
+            // Store the hashed token and expiration in the database
+            await db.passwordResetToken.create({
+                data: {
+                    tokenHash: hashToken(rawToken),
+                    userId: user.id,
+                    expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 mins
+                },
+            });
+            
+            // Send an email to the user with the reset link containing the raw token
+            console.log(`Password reset token generated for user: ${email}`);
+
+            const resetUrl = `${process.env.APP_URL}/reset-password?token=${rawToken}`;
+            const emailInfo = await sendEmail(user.email, 'Password Reset', `<p>You have requested a password reset. Click the link below to reset your password:</p><p><a href="${resetUrl}">Reset Password</a></p>`);
+            console.log('Reset token successfuly sent to: %s', emailInfo.messageId);
+        }
+
+        return res.render('auth/forgot-password', {pageTitle: 'Forgot Password', infoMessage: 'If an account with that email exists, a password reset link has been sent.' });
+    } catch (err) {
+        console.error('Error during password reset request:', err);
+        res.status(500).send('Internal Server Error');
+    }
+}

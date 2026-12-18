@@ -16,6 +16,9 @@ REST APIs & MVC learning with Node.js, Deno.js, GraphQL APIs, MongoDB and SQL
 | 8. | DB Integration - Postgress DB | `Express` |
 | 9. | ORM CLI Integration - Prisma (defining schema (generator, datasource and models) and migrations) | `Express` |
 | 10. | ORM Client Integration - PrismaClient along with PrismaPg adapter | `Express` |
+| 11. | Authentication Handling - Signup, login, logout, forgot password | `Express` |
+| 12. | Auth Middlewares | `Express` |
+| 13. | Email functionality - SMTP (Gmail, sendgrid) and Nodemailer | `Express` |
 
 
 
@@ -23,3 +26,10 @@ Prisma Commands ->
 
 1. npx prisma migrate dev => To run migrations
 2. npx prisma generate => To generate fresh client
+
+
+TODOS ->
+
+Alerting, Logging
+
+Larger APP -> Multi Service - Isolated UI and BE + GEN AI integration + Mongo DB

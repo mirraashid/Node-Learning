@@ -36,15 +36,15 @@ app.use(express.urlencoded({ extended: true }));
 // To serve static files like CSS, images, etc.
 app.use(express.static(path.join(__dirname, 'public')));
 
+//Runs on all page routes to populate res.locals.isAuthenticated & res.locals.user
+app.use(loadUser);
 
 // Public routes
 app.use(authRoutes);
 app.use(shopRoutes);
 
 // Protected routes
-app.use('/admin', loadUser, requireAuth, adminData.routes);
-
-
+app.use('/admin', requireAuth, adminData.routes);
 
 app.use(errorController.get404);
 

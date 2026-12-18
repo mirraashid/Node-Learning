@@ -12,6 +12,7 @@ model User {
   passwordHash String
   createdAt    DateTime  @default(now())
   sessions     Session[]
+  passwordResetTokens PasswordResetToken[]
 
   @@map("users")
 }
@@ -37,4 +38,15 @@ model Products {
   created_at   DateTime @default(now())
 
   @@map("products")
+}
+
+model PasswordResetToken {
+  tokenHash String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
 }
