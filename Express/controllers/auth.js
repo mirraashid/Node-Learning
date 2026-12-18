@@ -4,6 +4,8 @@ const bcrypt = require('bcrypt');
 
 const db = require('../utils/db');
 
+const { hashToken, getCookie } = require('../utils/auth');
+
 const saltRounds = 10;
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 1 day
 
@@ -68,7 +70,7 @@ exports.postLogin = async (req, res, next) => {
 
         // Create a session for the user
         const rawSessionId = crypto.randomBytes(32).toString('hex');
-        const hashedSessionId = crypto.createHash('sha256').update(rawSessionId).digest('hex');
+        const hashedSessionId =  hashToken(rawSessionId);
         const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
         //save session to DB
@@ -94,4 +96,59 @@ exports.postLogin = async (req, res, next) => {
         console.error('Error during login:', err);
         res.status(500).send('Internal Server Error');
     }
+};
+
+exports.logout = async (req, res) => {
+    try {
+        const rawSessionId = getCookie(req, 'sessionId');
+        if (rawSessionId) {
+            const hashedSessionId = hashToken(rawSessionId);
+            await db.session.deleteMany({ where: { sessionId: hashedSessionId } });
+
+            res.clearCookie('sessionId');
+            console.log('User logged out successfully.');
+        }
+        res.redirect('/login');
+    } catch (err) {
+        console.error('Error during logout:', err);
+        res.status(500).send('Internal Server Error');
+    }
+};
+
+exports.loadUser = async (req, res, next) => {
+    try {
+        const rawSessionId = getCookie(req, 'sessionId');
+        if (!rawSessionId) return next();
+
+        const hashedSessionId = hashToken(rawSessionId);
+        const session = await db.session.findUnique({
+            where: { id: hashedSessionId },
+            include: { user: true },
+        });
+
+        // If session doesn't exist or has expired, clean it up
+        if (!session || Date.now() > session.expiresAt.getTime()) {
+            if (session) {
+                await db.session.delete({ where: { id: hashedSessionId } });
+            }
+            res.clearCookie('sessionId');
+            return next();
+        }
+
+        // Attach user to request & templates
+        req.user = session.user;
+        res.locals.user = session.user;
+
+        return next();
+    } catch (err) {
+        return next(err);
+    }
+};
+
+//Blocks unauthenticated users from protected pages
+exports.requireAuth = (req, res, next) => {
+    if (!req.user) {
+        return res.redirect('/login');
+    }
+    return next();
 };

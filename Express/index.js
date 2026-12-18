@@ -8,6 +8,7 @@ const shopRoutes = require('./routes/shop');
 const authRoutes = require('./routes/auth');
 
 const errorController = require('./controllers/error');
+const { loadUser, requireAuth } = require('./controllers/auth');
 
 const db = require('./utils/db');
 
@@ -35,10 +36,15 @@ app.use(express.urlencoded({ extended: true }));
 // To serve static files like CSS, images, etc.
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use(authRoutes);
-app.use('/admin', adminData.routes);
 
+// Public routes
+app.use(authRoutes);
 app.use(shopRoutes);
+
+// Protected routes
+app.use('/admin', loadUser, requireAuth, adminData.routes);
+
+
 
 app.use(errorController.get404);
 
