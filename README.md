@@ -19,7 +19,7 @@ REST APIs & MVC learning with Node.js, Deno.js, GraphQL APIs, MongoDB and SQL
 | 11. | Authentication Handling - Signup, login, logout, forgot password | `Express` |
 | 12. | Auth Middlewares | `Express` |
 | 13. | Email functionality - SMTP (Gmail, sendgrid) and Nodemailer | `Express` |
-
+| 14. | Reset Password functionality - Token generation/validation usign email | `Express` |
 
 
 Prisma Commands ->

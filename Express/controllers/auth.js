@@ -208,3 +208,58 @@ exports.postForgotPassword = async (req, res, next) => {
         res.status(500).send('Internal Server Error');
     }
 }
+
+exports.getResetPassword = async (req, res, next) => {
+    const { token } = req.query;
+
+    if (!token) {
+        return res.status(400).render('auth/reset-password', { pageTitle: 'Reset Password', errorMessage: 'Invalid or missing token.' });
+    }
+
+    try {
+        const hashedToken = hashToken(token);
+        const resetTokenEntry = await db.passwordResetToken.findUnique({ where: { tokenHash: hashedToken } });
+
+        if (!resetTokenEntry || Date.now() > resetTokenEntry.expiresAt.getTime()) {
+            return res.status(400).render('auth/reset-password', { pageTitle: 'Reset Password', errorMessage: 'Invalid or expired token.', token: null });
+        }
+
+        return res.render('auth/reset-password', { pageTitle: 'Reset Password', token });
+    } catch (err) {
+        console.error('Error during password reset:', err);
+        res.status(500).send('Internal Server Error');
+    }
+};
+
+exports.postResetPassword = async (req, res, next) => {
+    const { token, newPassword } = req.body;
+
+    if (!token || !newPassword) {
+        return res.status(400).render('auth/reset-password', { pageTitle: 'Reset Password', errorMessage: 'Invalid request. Please try again!', token });
+    }
+
+    try {
+        const hashedToken = hashToken(token);
+        const resetTokenEntry = await db.passwordResetToken.findUnique({ where: { tokenHash: hashedToken } });
+
+        if (!resetTokenEntry || Date.now() > resetTokenEntry.expiresAt.getTime()) {
+            return res.status(400).render('auth/reset-password', { pageTitle: 'Reset Password', errorMessage: 'Invalid or expired token.', token: null });
+        }
+
+        // Hash the new password and update the user's password in the database
+        const hashedNewPassword = await bcrypt.hash(newPassword, saltRounds);
+        await db.user.update({
+            where: { id: resetTokenEntry.userId },
+            data: { passwordHash: hashedNewPassword },
+        });
+
+        // Delete the used reset token
+        await db.passwordResetToken.delete({ where: { tokenHash: hashedToken } });
+
+        console.log(`Password successfully reset for user ID: ${resetTokenEntry.userId}`);
+        return res.render('auth/reset-password', { pageTitle: 'Reset Password', infoMessage: 'Your password has been successfully reset. You can now log in with your new password.', token: null });
+    } catch (err) {
+        console.error('Error during password reset:', err);
+        res.status(500).send('Internal Server Error');
+    }
+};
